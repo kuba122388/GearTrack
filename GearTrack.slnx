@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="GearTrack.Api/GearTrack.Api.csproj" />
+  <Project Path="GearTrack.Application/GearTrack.Application.csproj" />
+  <Project Path="GearTrack.Domain/GearTrack.Domain.csproj" />
+  <Project Path="GearTrack.Infrastructure/GearTrack.Infrastructure.csproj" />
+</Solution>
