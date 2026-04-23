@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  # --- SEKCJA BAZY DANYCH ---
+  db:
+    image: postgres:16-alpine
+    container_name: geartrack-db
+    restart: always
+    environment:
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=TwojeTajneHaslo123
+      - POSTGRES_DB=GearTrackDb
+    ports:
+      - "5432:5432"
+    volumes:
+      - geartrack-db-data:/var/lib/postgresql/data
+
+#  # --- SEKCJA TWOJEJ APLIKACJI (ODKOMENTUJ PO STWORZENIU DOCKERFILE) ---
+#  api:
+#    image: geartrack-api
+#    container_name: geartrack-api
+#    build:
+#      context: .
+#      dockerfile: GearTrack.Api/Dockerfile
+#    ports:
+#      - "8080:8080"
+#    environment:
+#      - ASPNETCORE_ENVIRONMENT=Development
+#      - ConnectionStrings__DefaultConnection=Host=db;Database=GearTrackDb;Username=admin;Password=TwojeTajneHaslo123
+#    depends_on:
+#      - db
+
+volumes:
+  geartrack-db-data:

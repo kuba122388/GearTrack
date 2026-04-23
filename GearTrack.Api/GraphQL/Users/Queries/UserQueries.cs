@@ -6,8 +6,8 @@ using MediatR;
 
 namespace GearTrack.Api.GraphQL.Users.Queries;
 
-[ExtendObjectType(typeof(Query))] // To jest klucz! Doklejamy się do pustego Query.cs
-public class UserQueries
+[ExtendObjectType(typeof(Query))]
+public class GetUserQuery
 {
     [UseProjection]
     public async Task<IQueryable<GetUserProfile.UserProfileDto>> GetUser(

@@ -14,9 +14,9 @@ namespace GearTrack.Api.GraphQL.Users.Mutations
      );
 
     [ExtendObjectType(typeof(Mutation))] 
-    public class CreateUser
+    public class CreateUserMutation
     {
-        public async Task<CreateUserCommand.CreateUserPayload> Register(
+        public async Task<CreateUserCommand.CreateUserPayload> CreateUser(
             CreateUserInput input,
             [Service] IMediator mediator)
         {

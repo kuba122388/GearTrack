@@ -8,7 +8,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace StockSync.Application.Features.Users.Commands;
+namespace GearTrack.Application.Features.Users.Commands;
 
 public static class RegisterUserCommand
 {

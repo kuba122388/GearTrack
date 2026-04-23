@@ -6,61 +6,52 @@ namespace GearTrack.Domain.Entities.Common
 {
     public class Error
     {
-        // 1. Kolekcja wszystkich wiadomości o błędach
+        // 1. Unikalny kod błędu (np. "AUTH_INVALID_CREDENTIALS") - bardzo przydatne dla Frontendu
+        public string Code { get; private set; }
+
+        // 2. Kolekcja wiadomości
         public string[] Messages { get; private set; }
 
-        // 2. Główny wyjątek (opcjonalny)
-        public Exception? Exception { get; private set; }
+        // 3. Stack trace jako bezpieczny string (tylko do debugowania)
+        public string? StackTrace { get; private set; }
 
-        // 3. Zwraca pierwszą wiadomość z tablicy lub pusty string, jeśli brak błędów.
-        // Alternatywnie możesz tu użyć: string.Join("; ", Messages) aby złączyć wszystkie.
-        public string Message => Messages.Length > 0 ? Messages[0] : string.Empty;
+        // Helper dla GraphQL, aby łatwo dobrać się do głównej treści błędu
+        public string Message => Messages.Length > 0 ? Messages[0] : "Wystąpił nieoczekiwany błąd.";
 
         // ==========================================
         // KONSTRUKTORY
         // ==========================================
 
-        // Konstruktor bezparametrowy (prywatny) - przydatny dla np. Entity Framework lub deserializacji JSON
         private Error()
         {
+            Code = "GENERAL_ERROR";
             Messages = [];
         }
 
-        // 1. Konstruktor dla pojedynczej wiadomości
-        public Error(string message)
+        // Podstawowy konstruktor: Kod + Wiadomość
+        public Error(string code, string message)
         {
-            Messages = string.IsNullOrWhiteSpace(message)
-                ? []
-                : [message];
+            Code = code;
+            Messages = string.IsNullOrWhiteSpace(message) ? [] : [message];
         }
 
-        // 2. Konstruktor dla wielu wiadomości (dzięki 'params' można podawać je po przecinku)
-        public Error(params string[] messages)
+        // Dla wielu wiadomości (np. błędy walidacji)
+        public Error(string code, IEnumerable<string> messages)
         {
-            // Filtrujemy nulle i puste stringi na wypadek brudnych danych wejściowych
-            Messages = messages?.Where(m => !string.IsNullOrWhiteSpace(m)).ToArray()
-                       ?? [];
+            Code = code;
+            Messages = messages?.Where(m => !string.IsNullOrWhiteSpace(m)).ToArray() ?? [];
         }
 
-        // 3. Konstruktor dla listy/kolekcji wiadomości (np. z FluentValidation)
-        public Error(IEnumerable<string> messages)
+        // Specjalny statyczny kreator: Zamiana Exception na bezpieczny Error
+        // Używamy tego w warstwie Application/Infrastructure
+        public static Error FromException(Exception ex, string? customCode = null)
         {
-            Messages = messages?.Where(m => !string.IsNullOrWhiteSpace(m)).ToArray()
-                       ?? [];
-        }
-
-        // 4. Konstruktor na podstawie samego wyjątku
-        public Error(Exception exception)
-        {
-            Exception = exception;
-            Messages = [exception.Message];
-        }
-
-        // 5. Konstruktor przyjmujący własną wiadomość ORAZ wyjątek
-        public Error(string message, Exception exception)
-        {
-            Exception = exception;
-            Messages = [message];
+            return new Error
+            {
+                Code = customCode ?? ex.GetType().Name.ToUpper().Replace("EXCEPTION", ""),
+                Messages = [ex.Message],
+                StackTrace = ex.StackTrace // Przechowujemy tylko tekst, nie cały obiekt!
+            };
         }
     }
 }
