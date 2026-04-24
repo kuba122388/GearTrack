@@ -1,104 +1,139 @@
 ﻿using CSharpFunctionalExtensions;
 using GearTrack.Domain.Common;
 using GearTrack.Domain.Common.ValueObjects;
-using GearTrack.Domain.Loan.Enums;
+using GearTrack.Domain.Loans.Enums;
+using GearTrack.Domain.Staff;
 using System;
 using System.Collections.Generic;
-using System.Text;
+using System.Linq;
 
 namespace GearTrack.Domain.Loans;
 
 public class Loan : AggregateRoot
 {
-    public Guid EquipmentId { get; private set; }
     public Guid BorrowerId { get; private set; }
     public LoanPeriod Period { get; private set; }
+    public Guid? JobSiteId { get; private set; }
+    public Guid? OriginatingReservationId { get; private set; }
+    public string? Remarks { get; private set; }
 
-    public DateTime? ActualReturnDate { get; private set; }
-    public LoanStatus Status { get; private set; }
-    public string? Remarks { get; private set; } // Uwagi do wypożyczenia (np. stan sprzętu)
+    // KLUCZOWE: Lista wypożyczonych przedmiotów
+    private readonly List<LoanItem> _items = [];
+    public IReadOnlyCollection<LoanItem> Items => _items.AsReadOnly();
 
-    // 1. Prywatny konstruktor wymagany przez Entity Framework
+    // DYNAMICZNY STATUS: Zamiast settera, status wylicza się na podstawie elementów
+    private LoanStatus _status;
+
+    // Właściwość publiczna
+    public LoanStatus Status => _status;
+
+    // Metoda wewnętrzna do odświeżania statusu po każdej akcji
+    private void RecalculateStatus()
+    {
+        if (!_items.Any()) _status = LoanStatus.Closed;
+        else if (_items.All(i => i.Status == LoanItemStatus.Returned)) _status = LoanStatus.Closed;
+        else if (_items.Any(i => i.Status == LoanItemStatus.Overdue)) _status = LoanStatus.Overdue;
+        else if (_items.Any(i => i.Status == LoanItemStatus.Returned)) _status = LoanStatus.PartiallyReturned;
+        else _status = LoanStatus.Active;
+    }
+
     private Loan() { }
 
-    // 2. Konstruktor inicjalizujący stan
-    private Loan(Guid id, Guid equipmentId, Guid borrowerId, LoanPeriod period, string? remarks)
+    private Loan(Guid id, Guid borrowerId, LoanPeriod period, Guid? jobSiteId, Guid? reservationId, string? remarks)
     {
         Id = id;
-        EquipmentId = equipmentId;
         BorrowerId = borrowerId;
         Period = period;
+        JobSiteId = jobSiteId;
+        OriginatingReservationId = reservationId;
         Remarks = remarks;
-        Status = LoanStatus.Active;
     }
 
     // ==========================================
-    // FABRYKA
+    // FACTORY METHOD
     // ==========================================
-    public static Result<Loan> Create(Guid equipmentId, Guid borrowerId, LoanPeriod period, string? remarks = null)
+    public static Result<Loan> Create(
+        IEnumerable<Guid> equipmentIds, // Przyjmujemy LISTĘ sprzętu
+        Guid borrowerId,
+        LoanPeriod period,
+        Guid? jobSiteId = null,
+        Guid? reservationId = null,
+        string? remarks = null)
     {
-        if (equipmentId == Guid.Empty)
-            return Result.Failure<Loan>("ID sprzętu jest wymagane.");
+        var idList = equipmentIds.ToList();
+        if (!idList.Any())
+            return Result.Failure<Loan>("Cannot create a loan without equipment.");
 
         if (borrowerId == Guid.Empty)
-            return Result.Failure<Loan>("ID wypożyczającego jest wymagane.");
+            return Result.Failure<Loan>("Borrower ID is required.");
 
-        var loan = new Loan(Guid.NewGuid(), equipmentId, borrowerId, period, remarks);
+        var loan = new Loan(Guid.NewGuid(), borrowerId, period, jobSiteId, reservationId, remarks);
 
-        // Tutaj mógłbyś dodać zdarzenie np:
-        // loan.AddDomainEvent(new LoanCreatedEvent(loan.Id, equipmentId, borrowerId));
+        // Dodajemy elementy do agregatu
+        foreach (var eqId in idList)
+        {
+            loan._items.Add(new LoanItem(eqId));
+        }
+
+        // AddDomainEvent(new GroupLoanCreatedEvent(loan.Id, idList, borrowerId, ...));
 
         return Result.Success(loan);
     }
 
     // ==========================================
-    // LOGIKA BIZNESOWA
+    // BUSINESS LOGIC
     // ==========================================
 
     /// <summary>
-    /// Metoda do rejestrowania zwrotu sprzętu z tego konkretnego wypożyczenia.
+    /// Zwraca pojedynczy przedmiot z całego kontraktu wypożyczenia.
     /// </summary>
-    public Result Return(DateTime returnDate, string? returnRemarks = null)
+    public Result ReturnItem(Guid equipmentId, DateTime returnDate, string? returnRemarks = null)
     {
-        if (Status != LoanStatus.Active && Status != LoanStatus.Overdue)
-            return Result.Failure("Można zwrócić tylko aktywne lub opóźnione wypożyczenia.");
+        var item = _items.SingleOrDefault(i => i.EquipmentId == equipmentId);
+
+        if (item == null)
+            return Result.Failure($"Equipment {equipmentId} is not part of this loan.");
 
         if (returnDate < Period.StartDate)
-            return Result.Failure("Data zwrotu nie może być wcześniejsza niż data rozpoczęcia wypożyczenia.");
+            return Result.Failure("Return date cannot be earlier than the start date.");
 
-        ActualReturnDate = returnDate;
-        Status = LoanStatus.Returned;
+        var itemResult = item.Return(returnDate, returnRemarks);
+        if (itemResult.IsFailure) return itemResult;
 
-        // Jeśli są jakieś uwagi po zwrocie (np. sprzęt jest uszkodzony), dopisujemy je
-        if (!string.IsNullOrWhiteSpace(returnRemarks))
+        // Jeśli po tym zwrocie wszystkie przedmioty są zwrócone, zamykamy cały kontrakt
+        if (Status == LoanStatus.Closed)
         {
-            Remarks = string.IsNullOrWhiteSpace(Remarks)
-                ? $"Zwrot: {returnRemarks}"
-                : $"{Remarks} | Zwrot: {returnRemarks}";
+            // AddDomainEvent(new LoanFullyClosedEvent(Id, BorrowerId));
         }
-
-        // Emitowanie zdarzenia o pomyślnym zamknięciu wypożyczenia
-        // AddDomainEvent(new LoanClosedEvent(Id, EquipmentId, BorrowerId));
+        else
+        {
+            // AddDomainEvent(new LoanItemReturnedEvent(Id, equipmentId, BorrowerId));
+        }
 
         return Result.Success();
     }
 
     /// <summary>
-    /// Metoda wywoływana np. przez zadanie w tle (Background Service) 
-    /// sprawdzające, czy wypożyczenie nie minęło terminu.
+    /// Ustawia status elementów na Overdue, jeśli minął termin.
     /// </summary>
-    public Result MarkAsOverdue(DateTime currentDate)
+    public Result CheckForOverdue(DateTime currentDate)
     {
-        if (Status == LoanStatus.Returned)
-            return Result.Failure("Wypożyczenie zostało już zamknięte.");
+        if (Status == LoanStatus.Closed)
+            return Result.Success();
 
         if (currentDate <= Period.ExpectedReturnDate)
-            return Result.Failure("Termin zwrotu jeszcze nie minął.");
+            return Result.Failure("The expected return date has not passed yet.");
 
-        if (Status != LoanStatus.Overdue)
+        bool anyChanged = false;
+        foreach (var item in _items.Where(i => i.Status == LoanItemStatus.Active))
         {
-            Status = LoanStatus.Overdue;
-            // AddDomainEvent(new LoanOverdueEvent(Id, EquipmentId, BorrowerId));
+            item.MarkAsOverdue();
+            anyChanged = true;
+        }
+
+        if (anyChanged)
+        {
+            // AddDomainEvent(new LoanOverdueEvent(Id, ...));
         }
 
         return Result.Success();

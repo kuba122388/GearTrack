@@ -1,5 +1,5 @@
-using StockSync.Infrastructure;
 using GearTrack.Api.Extensions;
+using GearTrack.Infrastructure.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 

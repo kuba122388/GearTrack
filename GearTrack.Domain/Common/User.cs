@@ -1,13 +1,14 @@
-﻿using System;
+﻿using GearTrack.Domain.Common.Interfaces;
+using Microsoft.AspNetCore.Identity;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Net.Mail;
 using System.Text;
-using Microsoft.AspNetCore.Identity;
 
 namespace GearTrack.Domain.Common;
 
-public class User : IdentityUser, IEquatable<User>
+public class User : IdentityUser, IEquatable<User>, ITenantEntity
 {
     // Dodatkowe pola, których nie ma w standardzie
     public override string? Email { get; set; }
@@ -19,6 +20,7 @@ public class User : IdentityUser, IEquatable<User>
     public bool IsActive { get; private set; }
     public bool IsDeleted { get; private set; }
 
+    public Guid TenantId { get; private set; }
 
     protected User() { }
 

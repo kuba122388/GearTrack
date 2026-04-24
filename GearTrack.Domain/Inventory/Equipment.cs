@@ -1,5 +1,6 @@
 ﻿using CSharpFunctionalExtensions;
 using GearTrack.Domain.Common;
+using GearTrack.Domain.Common.ValueObjects;
 using GearTrack.Domain.EquipmentManagement.Events;
 using GearTrack.Domain.Inventory.Enums;
 using System;
@@ -15,6 +16,7 @@ public class Equipment : AggregateRoot
     public Guid ManufacturerId { get; private set; }
     public Guid? AssignedToUserId { get; private set; }
     public Guid CurrentWarehouseId { get; private set; }
+    public TrackingCode AssetCode { get; private set; } 
 
     private readonly List<TechnicalInspection> _inspections = [];
     public IReadOnlyCollection<TechnicalInspection> Inspections => _inspections.AsReadOnly();
@@ -47,7 +49,7 @@ public class Equipment : AggregateRoot
         // FIX: Passing manufacturerId correctly to the constructor
         var equipment = new Equipment(Guid.NewGuid(), name, manufacturerId, serialNumber);
 
-        equipment.AddDomainEvent(new EquipmentRegisteredEvent(equipment.Id, name, serialNumber));
+        equipment.AddDomainEvent(new EquipmentRegisteredEvent(equipment.Id, name, serialNumber, equipment.TenantId));
 
         return Result.Success(equipment);
     }
@@ -64,7 +66,7 @@ public class Equipment : AggregateRoot
         Status = EquipmentStatus.Loaned;
         AssignedToUserId = userId;
 
-        AddDomainEvent(new EquipmentLoanedEvent(Id, userId));
+        AddDomainEvent(new EquipmentLoanedEvent(Id, userId, TenantId));
 
         return Result.Success();
     }
@@ -81,7 +83,7 @@ public class Equipment : AggregateRoot
         Status = EquipmentStatus.Available;
         AssignedToUserId = null;
 
-        AddDomainEvent(new EquipmentReturnedEvent(Id, previousUserId));
+        AddDomainEvent(new EquipmentReturnedEvent(Id, previousUserId, TenantId));
 
         return Result.Success();
     }
@@ -94,7 +96,7 @@ public class Equipment : AggregateRoot
         Status = EquipmentStatus.InMaintenance;
         AssignedToUserId = null;
 
-        AddDomainEvent(new EquipmentSentToMaintenanceEvent(Id, reason));
+        AddDomainEvent(new EquipmentSentToMaintenanceEvent(Id, reason, TenantId));
 
         return Result.Success();
     }

@@ -13,7 +13,6 @@ public class Employee : AggregateRoot
     public string EmployeeNumber { get; private set; }
     public bool IsActive { get; private set; }
     public Address LocationAddress { get; private set; }
-
     private Employee() { }
 
     private Employee(Guid id, string firstName, string lastName, string employeeNumber)

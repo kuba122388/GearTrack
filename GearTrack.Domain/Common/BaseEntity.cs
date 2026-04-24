@@ -1,12 +1,14 @@
-﻿using System;
+﻿using GearTrack.Domain.Common.Interfaces;
 
 namespace GearTrack.Domain.Common;
 
 // 1. Deklarujemy, że potrafimy porównywać Encje
-public abstract class BaseEntity : IEquatable<BaseEntity>
+public abstract class BaseEntity : ITenantEntity, IEquatable<BaseEntity>
 {
     // Każda encja w systemie MUSI mieć ID
     public Guid Id { get; protected set; }
+
+    public Guid TenantId { get; protected set; }
 
     // ==========================================
     // IMPLEMENTACJA IEquatable<BaseEntity>

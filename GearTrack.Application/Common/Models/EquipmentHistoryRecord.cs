@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace GearTrack.Infrastructure.ReadModels;
+namespace GearTrack.Application.Common.Models;
 
 
 // To NIE jest Aggregate Root, to tylko płaska struktura do wyświetlania historii

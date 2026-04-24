@@ -1,5 +1,5 @@
 ﻿using System;
-using GearTrack.Domain.Common; // Tutaj zakładam, że znajduje się Twój BaseDomainEvent
+using GearTrack.Domain.Common;
 
 namespace GearTrack.Domain.EquipmentManagement.Events;
 
@@ -9,35 +9,33 @@ namespace GearTrack.Domain.EquipmentManagement.Events;
 public record EquipmentRegisteredEvent(
     Guid EquipmentId,
     string Name,
-    string SerialNumber
-) : BaseDomainEvent;
-
+    string SerialNumber,
+    Guid TenantId // Dodajemy TenantId
+) : BaseDomainEvent(TenantId); // Przekazujemy do BaseDomainEvent
 
 /// <summary>
 /// Zdarzenie emitowane, gdy sprzęt zostaje przypisany/wypożyczony użytkownikowi.
 /// </summary>
 public record EquipmentLoanedEvent(
     Guid EquipmentId,
-    Guid AssignedToUserId
-) : BaseDomainEvent;
-
+    Guid AssignedToUserId,
+    Guid TenantId
+) : BaseDomainEvent(TenantId);
 
 /// <summary>
 /// Zdarzenie emitowane po zwrocie sprzętu. 
-/// Przekazujemy PreviousUserId, aby system wiedział, od kogo sprzęt wrócił
-/// (przydatne np. do historii wypożyczeń lub rozliczeń).
 /// </summary>
 public record EquipmentReturnedEvent(
     Guid EquipmentId,
-    Guid PreviousUserId
-) : BaseDomainEvent;
-
+    Guid PreviousUserId,
+    Guid TenantId
+) : BaseDomainEvent(TenantId);
 
 /// <summary>
 /// Zdarzenie emitowane, gdy sprzęt trafia do naprawy.
-/// Zawiera powód usterki, co może wyzwolić proces np. w module Maintenance (Serwis).
 /// </summary>
 public record EquipmentSentToMaintenanceEvent(
     Guid EquipmentId,
-    string Reason
-) : BaseDomainEvent;
+    string Reason,
+    Guid TenantId
+) : BaseDomainEvent(TenantId);

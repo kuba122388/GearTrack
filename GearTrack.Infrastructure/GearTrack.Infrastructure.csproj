@@ -19,4 +19,9 @@
     <ProjectReference Include="..\GearTrack.Application\GearTrack.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Repositories\Loans\" />
+    <Folder Include="Repositories\Inventory\" />
+  </ItemGroup>
+
 </Project>

@@ -9,5 +9,6 @@ public enum EquipmentStatus
     Available,
     Loaned,
     InMaintenance,
-    Lost
+    Lost,
+    Damaged
 }

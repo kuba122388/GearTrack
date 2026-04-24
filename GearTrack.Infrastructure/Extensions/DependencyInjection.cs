@@ -9,7 +9,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL;
 using StockSync.Application.Common.Interfaces;
 using StockSync.Infrastructure.Authentication;
 
-namespace StockSync.Infrastructure;
+namespace GearTrack.Infrastructure.Extensions;
 
 public static class DependencyInjection
 {

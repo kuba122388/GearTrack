@@ -2,7 +2,7 @@
 using GearTrack.Domain.Common.ValueObjects;
 using CSharpFunctionalExtensions;
 
-namespace GearTrack.Domain.Staff;
+namespace GearTrack.Domain.Attendance;
 
 public class WorkShift : AggregateRoot
 {
