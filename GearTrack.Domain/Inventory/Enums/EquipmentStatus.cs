@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace GearTrack.Domain.Enums.Equipment;
+namespace GearTrack.Domain.Inventory.Enums;
 
 public enum EquipmentStatus
 {

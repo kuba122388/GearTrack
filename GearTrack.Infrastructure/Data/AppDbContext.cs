@@ -1,7 +1,7 @@
 ﻿using GearTrack.Application.Common.Interfaces;
-using GearTrack.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using GearTrack.Domain.Common;
 
 namespace GearTrack.Infrastructure.Data
 {
