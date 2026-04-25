@@ -1,5 +1,5 @@
 ﻿using GearTrack.Application.Common.Models;
-using GearTrack.Domain.Common;
+using GearTrack.Domain.Common.Entities;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using System;

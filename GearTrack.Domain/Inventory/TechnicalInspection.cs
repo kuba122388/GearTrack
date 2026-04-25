@@ -1,10 +1,7 @@
-﻿using CSharpFunctionalExtensions;
-using GearTrack.Domain.Common;
-using System;
+﻿using GearTrack.Domain.Common.Entities;
 
 namespace GearTrack.Domain.Inventory;
 
-// PRZEGLĄD TECHNICZNY - Zwykła Encja (Dziedziczy z BaseEntity, NIE z AggregateRoot)
 public class TechnicalInspection : BaseEntity
 {
     public DateTime InspectionDate { get; private set; }
@@ -12,8 +9,10 @@ public class TechnicalInspection : BaseEntity
     public string InspectorName { get; private set; }
     public bool Passed { get; private set; }
     public string? Notes { get; private set; }
+    public string? FailedReason { get; private set; }
+   
 
-    internal TechnicalInspection(DateTime inspectionDate, DateTime validUntil, string inspectorName, bool passed, string? notes = null)
+    internal TechnicalInspection(DateTime inspectionDate, DateTime validUntil, string inspectorName, bool passed, string? notes = null,string? failedReason = null)
     {
         Id = Guid.NewGuid();
         InspectionDate = inspectionDate;
@@ -21,5 +20,6 @@ public class TechnicalInspection : BaseEntity
         InspectorName = inspectorName;
         Passed = passed;
         Notes = notes;
+        FailedReason = failedReason;
     }
 }

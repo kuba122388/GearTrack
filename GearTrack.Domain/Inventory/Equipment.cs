@@ -1,5 +1,5 @@
 ﻿using CSharpFunctionalExtensions;
-using GearTrack.Domain.Common;
+using GearTrack.Domain.Common.Entities;
 using GearTrack.Domain.Common.ValueObjects;
 using GearTrack.Domain.EquipmentManagement.Events;
 using GearTrack.Domain.Inventory.Enums;
@@ -16,26 +16,28 @@ public class Equipment : AggregateRoot
     public Guid ManufacturerId { get; private set; }
     public Guid? AssignedToUserId { get; private set; }
     public Guid CurrentWarehouseId { get; private set; }
-    public TrackingCode AssetCode { get; private set; } 
+    public TrackingCode AssetCode { get; private set; }
 
     private readonly List<TechnicalInspection> _inspections = [];
     public IReadOnlyCollection<TechnicalInspection> Inspections => _inspections.AsReadOnly();
-    // 1. Private constructor required by EF Core
+
+    public bool HasValidInspection =>_inspections.Any(i => i.Passed && i.ValidUntil >= DateTime.UtcNow);
+
+    public TechnicalInspection? LatestInspection =>_inspections.OrderByDescending(i => i.InspectionDate).FirstOrDefault();
+
     private Equipment() { }
 
-    // 2. Private constructor with initialization logic
-    private Equipment(Guid id, string name, Guid manufacturerId, string serialNumber)
+    private Equipment(Guid id, string name, Guid manufacturerId, string serialNumber,TrackingCode assetCode)
     {
         Id = id;
         Name = name;
         ManufacturerId = manufacturerId;
         SerialNumber = serialNumber;
         Status = EquipmentStatus.Available;
+        AssetCode = assetCode;
     }
 
-    // 3. Factory Method
-    // FIX: Accepting 'Guid manufacturerId' instead of 'string manufacturer'
-    public static Result<Equipment> Create(string name, Guid manufacturerId, string serialNumber)
+    public static Result<Equipment> Create(string name, Guid manufacturerId, string serialNumber,TrackingCode assetCode)
     {
         if (string.IsNullOrWhiteSpace(name))
             return Result.Failure<Equipment>("Equipment name cannot be empty.");
@@ -46,20 +48,19 @@ public class Equipment : AggregateRoot
         if (manufacturerId == Guid.Empty)
             return Result.Failure<Equipment>("A valid manufacturer assignment is required.");
 
-        // FIX: Passing manufacturerId correctly to the constructor
-        var equipment = new Equipment(Guid.NewGuid(), name, manufacturerId, serialNumber);
+        var equipment = new Equipment(Guid.NewGuid(), name, manufacturerId, serialNumber,assetCode);
 
         equipment.AddDomainEvent(new EquipmentRegisteredEvent(equipment.Id, name, serialNumber, equipment.TenantId));
 
         return Result.Success(equipment);
     }
 
-    // ==========================================
-    // BUSINESS LOGIC
-    // ==========================================
-
+    // Business logic
     public Result MarkAsLoaned(Guid userId)
     {
+        if (!HasValidInspection)
+            return Result.Failure("Equipment cannot be loaned without a valid inspection.");
+
         if (Status != EquipmentStatus.Available)
             return Result.Failure($"Cannot loan equipment '{Name}' because its current status is {Status}.");
 
@@ -76,8 +77,6 @@ public class Equipment : AggregateRoot
         if (Status != EquipmentStatus.Loaned)
             return Result.Failure("Only currently loaned equipment can be returned.");
 
-        // FIX: Since we are here, the equipment was definitely loaned, so AssignedToUserId is not null.
-        // We use .Value to extract the underlying Guid type and pass it to the event.
         var previousUserId = AssignedToUserId!.Value;
 
         Status = EquipmentStatus.Available;
@@ -101,22 +100,56 @@ public class Equipment : AggregateRoot
         return Result.Success();
     }
 
-    public Result RecordInspection(DateTime date, DateTime validUntil, string inspectorName, bool passed, string? notes)
+    public Result RecordInspection(DateTime date, DateTime validUntil, string inspectorName, bool passed, string? notes,string failedReason)
     {
         if (date > DateTime.UtcNow)
             return Result.Failure("Inspection date cannot be in the future.");
 
-        var inspection = new TechnicalInspection(date, validUntil, inspectorName, passed, notes);
+        var inspection = new TechnicalInspection(date, validUntil, inspectorName, passed, notes,failedReason);
         _inspections.Add(inspection);
 
-        // Jeśli przegląd nie przeszedł, możemy od razu zmienić status na awarię!
         if (!passed)
         {
             Status = EquipmentStatus.InMaintenance;
-            // AddDomainEvent(new EquipmentFailedInspectionEvent(...));
+            AddDomainEvent(new EquipmentFailedInspectionEvent(Id,failedReason,TenantId));
         }
 
         return Result.Success();
     }
+
+    public Result Retire(string reason)
+    {
+        if (Status == EquipmentStatus.Loaned)
+            return Result.Failure("Cannot retire equipment that is currently loaned.");
+
+        Status = EquipmentStatus.Retired;
+        AssignedToUserId = null;
+        AddDomainEvent(new EquipmentRetiredEvent(Id, reason, TenantId));
+        return Result.Success();
+    }
+
+    public Result TransferToWarehouse(Guid targetWarehouseId)
+    {
+        if (Status == EquipmentStatus.Loaned)
+            return Result.Failure("Cannot transfer equipment that is currently loaned.");
+        if (targetWarehouseId == CurrentWarehouseId)
+            return Result.Failure("Equipment is already in this warehouse.");
+
+        var previousWarehouseId = CurrentWarehouseId;
+        CurrentWarehouseId = targetWarehouseId;
+        AddDomainEvent(new EquipmentTransferredEvent(Id, previousWarehouseId, targetWarehouseId, TenantId));
+        return Result.Success();
+    }
+
+    public Result UpdateDetails(string newName)
+    {
+        if (string.IsNullOrWhiteSpace(newName))
+            return Result.Failure("Name cannot be empty.");
+
+        Name = newName;
+        AddDomainEvent(new EquipmentDetailsUpdatedEvent(Id, newName, TenantId));
+        return Result.Success();
+    }
+
 
 }

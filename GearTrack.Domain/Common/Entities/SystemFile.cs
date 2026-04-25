@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace GearTrack.Domain.Common;
+namespace GearTrack.Domain.Common.Entities;
 
 public class SystemFile : BaseEntity
 {

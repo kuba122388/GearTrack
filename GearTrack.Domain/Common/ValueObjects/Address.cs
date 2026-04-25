@@ -11,6 +11,8 @@ public class Address : ValueObject
     public string PostalCode { get; }
     public string City { get; }
     public string Country { get; }
+    public bool IsPrimary { get; init; }
+
 
     // Prywatny konstruktor dbający o niezmienność
     private Address(string street, string buildingNumber, string? apartmentNumber, string postalCode, string city, string country)
@@ -27,6 +29,15 @@ public class Address : ValueObject
     public static Result<Address> Create(string street, string buildingNumber, string postalCode, string city, string country = "Polska", string? apartmentNumber = null)
     {
         return Result.Success(new Address(street, buildingNumber, apartmentNumber, postalCode, city, country));
+    }
+
+    // Dodaj do Address
+    public Address WithIsPrimary(bool isPrimary)
+    {
+        return new Address(Street, BuildingNumber, ApartmentNumber, PostalCode, City, Country)
+        {
+            IsPrimary = isPrimary
+        };
     }
 
     // Metoda wymagana przez bibliotekę do porównywania obiektów

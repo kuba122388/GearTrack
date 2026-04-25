@@ -1,4 +1,4 @@
-﻿using GearTrack.Domain.Common;
+﻿using GearTrack.Domain.Common.Entities;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.JsonWebTokens; // Nowoczesny handler
 using Microsoft.IdentityModel.Tokens;

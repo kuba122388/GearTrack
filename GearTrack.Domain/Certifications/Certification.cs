@@ -1,5 +1,5 @@
 ﻿using CSharpFunctionalExtensions;
-using GearTrack.Domain.Common;
+using GearTrack.Domain.Common.Entities;
 using System;
 
 namespace GearTrack.Domain.Certifications;

@@ -1,4 +1,4 @@
-﻿using GearTrack.Domain.Common;
+﻿using GearTrack.Domain.Common.Entities;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;

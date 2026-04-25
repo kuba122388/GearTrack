@@ -10,5 +10,6 @@ public enum EquipmentStatus
     Loaned,
     InMaintenance,
     Lost,
-    Damaged
+    Damaged,
+    Retired
 }

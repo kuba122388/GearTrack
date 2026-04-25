@@ -1,6 +1,6 @@
 ﻿using System;
 using CSharpFunctionalExtensions;
-using GearTrack.Domain.Common;
+using GearTrack.Domain.Common.Entities;
 
 namespace GearTrack.Domain.Inventory;
 

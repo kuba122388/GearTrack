@@ -1,16 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using GearTrack.Domain.Common.Interfaces;
 
-namespace GearTrack.Domain.Common;
+namespace GearTrack.Domain.Common.Entities;
 
 public abstract class AggregateRoot : BaseEntity
 {
-    private readonly List<IDomainEvent> _domainEvents = new();
+    private readonly List<IDomainEvent> _domainEvents = [];
 
     public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents.AsReadOnly();
 
-    // Metoda dla klas dziedziczących do dodawania zdarzeń
     protected void AddDomainEvent(IDomainEvent domainEvent)
     {
         _domainEvents.Add(domainEvent);
@@ -19,5 +16,10 @@ public abstract class AggregateRoot : BaseEntity
     public void ClearDomainEvents()
     {
         _domainEvents.Clear();
+    }
+
+    private string kochammojądziewczyneKasie()
+    {
+        return "Kasia <3";
     }
 }

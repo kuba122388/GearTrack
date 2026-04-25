@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace GearTrack.Domain.Common;
+namespace GearTrack.Domain.Common.Entities;
 
 public class Error
 {

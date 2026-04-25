@@ -1,4 +1,6 @@
-﻿using GearTrack.Domain.Common.Interfaces;
+﻿using CSharpFunctionalExtensions;
+using GearTrack.Domain.Common.Interfaces;
+using GearTrack.Domain.Common.ValueObjects;
 using Microsoft.AspNetCore.Identity;
 using System;
 using System.Collections.Generic;
@@ -6,9 +8,9 @@ using System.ComponentModel.DataAnnotations;
 using System.Net.Mail;
 using System.Text;
 
-namespace GearTrack.Domain.Common;
+namespace GearTrack.Domain.Common.Entities;
 
-public class User : IdentityUser, IEquatable<User>, ITenantEntity
+public class User : IdentityUser, IEquatable<User>, ITenantEntity,IHasAddresses
 {
     // Dodatkowe pola, których nie ma w standardzie
     public override string? Email { get; set; }
@@ -19,6 +21,8 @@ public class User : IdentityUser, IEquatable<User>, ITenantEntity
     public bool IsEmailConfirmed { get; private set; }
     public bool IsActive { get; private set; }
     public bool IsDeleted { get; private set; }
+
+    public AddressCollection Addresses { get; private set; } = new();
 
     public Guid TenantId { get; private set; }
 
@@ -36,6 +40,12 @@ public class User : IdentityUser, IEquatable<User>, ITenantEntity
         IsActive = isActive;
         CreatedAt = DateTime.UtcNow;
     }
+
+    // Address delegation
+    public Result AddAddress(Address address) => Addresses.Add(address);
+    public Result RemoveAddress(Address address) => Addresses.Remove(address);
+    public Result SetPrimaryAddress(Address address) => Addresses.SetPrimary(address);
+    public Result ReplaceAddress(Address old, Address @new) => Addresses.Replace(old, @new);
 
     public void UpdateProfile(string firstName, string lastName, string? city)
     {

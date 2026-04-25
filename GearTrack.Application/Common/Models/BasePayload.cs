@@ -1,4 +1,4 @@
-﻿using GearTrack.Domain.Common;
+﻿using GearTrack.Domain.Common.Entities;
 
 namespace GearTrack.Application.Common.Models
 {

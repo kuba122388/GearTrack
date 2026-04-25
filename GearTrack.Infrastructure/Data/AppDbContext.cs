@@ -1,6 +1,6 @@
 ﻿using GearTrack.Application.Common.Interfaces;
 using GearTrack.Application.Common.Interfaces.Common;
-using GearTrack.Domain.Common;
+using GearTrack.Domain.Common.Entities;
 using GearTrack.Domain.Common.Interfaces;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;

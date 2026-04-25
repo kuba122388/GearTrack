@@ -2,7 +2,7 @@
 using GearTrack.Api.GraphQL;
 using GearTrack.Api.GraphQL.Users;
 using GearTrack.Application.Features.Users.Commands;
-using GearTrack.Domain.Common;
+using GearTrack.Domain.Common.Entities;
 using GearTrack.Infrastructure.Data;
 using HotChocolate.Execution.Configuration;
 using Microsoft.AspNetCore.Authentication.JwtBearer;

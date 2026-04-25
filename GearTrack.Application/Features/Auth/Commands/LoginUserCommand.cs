@@ -1,6 +1,6 @@
 ﻿using GearTrack.Application.Common.Interfaces;
 using GearTrack.Application.Common.Models;
-using GearTrack.Domain.Common;
+using GearTrack.Domain.Common.Entities;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using StockSync.Application.Common.Interfaces;

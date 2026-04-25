@@ -4,7 +4,7 @@ using System.Text;
 
 namespace GearTrack.Domain.Loans.Events;
 
-using GearTrack.Domain.Common;
+using GearTrack.Domain.Common.Interfaces;
 using MediatR;
 
 public record LoanOverdueEvent(

@@ -1,8 +1,7 @@
-﻿using GearTrack.Domain.Common.Interfaces;
-using MediatR;
+﻿using MediatR;
 using System;
 
-namespace GearTrack.Domain.Common;
+namespace GearTrack.Domain.Common.Interfaces;
 
 // 1. Rozbudowany interfejs
 public interface IDomainEvent :INotification,ITenantEntity

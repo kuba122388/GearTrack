@@ -1,6 +1,6 @@
-﻿using GearTrack.Domain.Common;
-using GearTrack.Domain.Common.ValueObjects;
+﻿using GearTrack.Domain.Common.ValueObjects;
 using CSharpFunctionalExtensions;
+using GearTrack.Domain.Common.Entities;
 
 namespace GearTrack.Domain.Attendance;
 
