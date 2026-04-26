@@ -10,13 +10,11 @@ using System.Text;
 
 namespace GearTrack.Domain.Common.Entities;
 
-public class User : IdentityUser, IEquatable<User>, ITenantEntity,IHasAddresses
+public class User : IdentityUser, IEquatable<User>, ITenantEntity,IHasAddresses,IPerson
 {
-    // Dodatkowe pola, których nie ma w standardzie
     public override string? Email { get; set; }
     public string FirstName { get; private set; }
     public string LastName { get; private set; }
-    public string? City { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public bool IsEmailConfirmed { get; private set; }
     public bool IsActive { get; private set; }
@@ -24,7 +22,15 @@ public class User : IdentityUser, IEquatable<User>, ITenantEntity,IHasAddresses
 
     public AddressCollection Addresses { get; private set; } = new();
 
+    public ContactCollection Contacts { get; private set; } = new();
+
+    public Result AddContact(Contact contact) => Contacts.Add(contact);
+    public Result RemoveContact(Contact contact) => Contacts.Remove(contact);
+    public Result SetPrimaryContact(Contact contact) => Contacts.SetPrimary(contact);
+    public Result ReplaceContact(Contact old, Contact @new) => Contacts.Replace(old, @new);
+
     public Guid TenantId { get; private set; }
+
 
     protected User() { }
 
@@ -36,7 +42,6 @@ public class User : IdentityUser, IEquatable<User>, ITenantEntity,IHasAddresses
         UserName = email; // Identity wymaga unikalnego UserName, więc używamy emaila
         FirstName = firstName;
         LastName = lastName;
-        City = city;
         IsActive = isActive;
         CreatedAt = DateTime.UtcNow;
     }
@@ -61,7 +66,6 @@ public class User : IdentityUser, IEquatable<User>, ITenantEntity,IHasAddresses
 
         FirstName = firstName;
         LastName = lastName;
-        City = city;
     }
 
     public void DeactivateAccount()

@@ -12,7 +12,6 @@ public class Equipment : AggregateRoot
     public string Name { get; private set; }
     public string SerialNumber { get; private set; }
     public EquipmentStatus Status { get; private set; }
-
     public Guid ManufacturerId { get; private set; }
     public Guid? AssignedToUserId { get; private set; }
     public Guid CurrentWarehouseId { get; private set; }

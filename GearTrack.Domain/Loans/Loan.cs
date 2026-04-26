@@ -2,7 +2,6 @@
 using GearTrack.Domain.Common.Entities;
 using GearTrack.Domain.Common.ValueObjects;
 using GearTrack.Domain.Loans.Enums;
-using GearTrack.Domain.Staff;
 using System;
 using System.Collections.Generic;
 using System.Linq;

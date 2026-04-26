@@ -19,10 +19,6 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.LastName)
             .IsRequired()
             .HasMaxLength(50);
-
-        builder.Property(u => u.City)
-            .HasMaxLength(100);
-
         builder.Property(u => u.CreatedAt)
             .IsRequired();
     }

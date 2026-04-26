@@ -10,8 +10,7 @@ public static class GetUserProfile
     public record UserProfileDto(
         string Email,
         string FirstName,
-        string LastName,
-        string? City
+        string LastName
      );
 
     public record GetUserProfileQuery(string UserId) : IRequest<IQueryable<UserProfileDto>>;
@@ -22,7 +21,7 @@ public static class GetUserProfile
         {
             return Task.FromResult(context.Users
                 .Where(u => u.Id == request.UserId)
-                .Select(u => new UserProfileDto(u.Email!, u.FirstName, u.LastName, u.City)));
+                .Select(u => new UserProfileDto(u.Email!, u.FirstName, u.LastName)));
         }
     }
 }

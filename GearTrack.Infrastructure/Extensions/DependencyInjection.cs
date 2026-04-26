@@ -1,6 +1,10 @@
 ﻿// Plik: src/StockSync.Infrastructure/DependencyInjection.cs
 using GearTrack.Application.Common.Interfaces;
+using GearTrack.Application.Common.Interfaces.Common;
 using GearTrack.Infrastructure.Data;
+using GearTrack.Infrastructure.Notifications;
+using GearTrack.Infrastructure.Repositories;
+using GearTrack.Infrastructure.Repositories.Parties;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -28,6 +32,13 @@ public static class DependencyInjection
         services.AddScoped<IAppDbContext>(sp =>
             sp.GetRequiredService<IDbContextFactory<AppDbContext>>().CreateDbContext());
 
+
+        services.AddHttpContextAccessor();
+        services.AddScoped<ITenantProvider, TenantProvider>();
+        services.AddScoped<IJwtProvider, JwtProvider>();
+        services.AddScoped<IEmailService, GmailEmailService>();
+
+        services.AddRepostiories(configuration);
         services.AddJwtProvider(configuration);
 
         return services;
@@ -36,6 +47,14 @@ public static class DependencyInjection
     public static IServiceCollection AddJwtProvider(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddScoped<IJwtProvider, JwtProvider>();
+
+        return services;
+    }
+
+    public static IServiceCollection AddRepostiories(this IServiceCollection services, IConfiguration configuration)
+    {
+
+        services.AddScoped<IEmployeeRepository, EmployeeRepository>();
 
         return services;
     }

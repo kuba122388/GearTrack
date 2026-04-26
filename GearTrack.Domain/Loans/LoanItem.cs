@@ -2,12 +2,12 @@
 using GearTrack.Domain.Common.Entities;
 using GearTrack.Domain.Loans.Enums;
 
-namespace GearTrack.Domain.Staff;
+namespace GearTrack.Domain.Loans;
 
-public class LoanItem : BaseEntity // Zakładam, że masz klasę bazową Entity dla encji wewnętrznych
+public class LoanItem : BaseEntity 
 {
     public Guid EquipmentId { get; private set; }
-    public LoanItemStatus Status { get; private set; } // Osobny status dla pojedynczej sztuki!
+    public LoanItemStatus Status { get; private set; } 
     public DateTime? ActualReturnDate { get; private set; }
     public string? Remarks { get; private set; }
 
