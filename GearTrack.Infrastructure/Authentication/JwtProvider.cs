@@ -24,7 +24,9 @@ public class JwtProvider(IConfiguration configuration) : IJwtProvider
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id),
                 new Claim(JwtRegisteredClaimNames.Email, user.Email!),
                 new Claim("firstName", user.FirstName),
-                new Claim("lastName", user.LastName)
+                new Claim("lastName", user.LastName),
+                new Claim("tenantId", user.TenantId.ToString()) 
+
             ]),
             Expires = DateTime.UtcNow.AddHours(8),
             SigningCredentials = creds,

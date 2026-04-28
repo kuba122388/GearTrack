@@ -1,6 +1,11 @@
 <Solution>
-  <Project Path="GearTrack.Api/GearTrack.Api.csproj" />
-  <Project Path="GearTrack.Application/GearTrack.Application.csproj" />
-  <Project Path="GearTrack.Domain/GearTrack.Domain.csproj" />
-  <Project Path="GearTrack.Infrastructure/GearTrack.Infrastructure.csproj" />
+  <Folder Name="/src/">
+    <Project Path="src/GearTrack.Api/GearTrack.Api.csproj" />
+    <Project Path="src/GearTrack.Application/GearTrack.Application.csproj" />
+    <Project Path="src/GearTrack.Domain/GearTrack.Domain.csproj" />
+    <Project Path="src/GearTrack.Infrastructure/GearTrack.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="GearTrack.Api.Tests/GearTrack.Api.Tests.csproj" Id="44bcfe5a-9bc2-4720-9ffd-cdf3377a87c6" />
+  </Folder>
 </Solution>

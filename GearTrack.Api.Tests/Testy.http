@@ -1,0 +1,175 @@
+### Variables
+@baseUrl = https://localhost:7229/graphql
+@token = YOUR_JWT_TOKEN_HERE
+
+### Health Check
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "query": "{ healthCheck }"
+}
+
+### Register User
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "query": "mutation RegisterUser($input: RegisterRequest!) { registerUser(input: $input) { userId isSuccess error { code message } } }",
+  "variables": {
+    "input": {
+      "email": "test@example.com",
+      "password": "Test123!",
+      "firstName": "Jan",
+      "lastName": "Kowalski"
+    }
+  }
+}
+
+### Login
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "query": "mutation Login($input: LoginRequest!) { login(input: $input) { token isSuccess error { code message } } }",
+  "variables": {
+    "input": {
+      "email": "test@example.com",
+      "password": "Test123!"
+    }
+  }
+}
+
+### Create User
+POST {{baseUrl}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "mutation CreateUser($request: CreateUserRequest!) { createUser(request: $request) { userId isSuccess error { code message } } }",
+  "variables": {
+    "request": {
+      "email": "newuser@example.com",
+      "password": "Test123!",
+      "firstName": "Anna",
+      "lastName": "Nowak",
+      "addresses": [
+        {
+          "street": "Marszałkowska",
+          "buildingNumber": "1",
+          "apartmentNumber": "10",
+          "postalCode": "00-001",
+          "city": "Warszawa",
+          "country": "Polska",
+          "isPrimary": true
+        }
+      ],
+      "contacts": [
+        {
+          "type": "PHONE",
+          "value": "+48123456789",
+          "label": "Telefon główny",
+          "isPrimary": true
+        }
+      ]
+    }
+  }
+}
+
+### Get All Users (bez filtrów)
+POST {{baseUrl}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "query GetAllUsers { allUsers(first: 10) { pageInfo { hasNextPage hasPreviousPage startCursor endCursor } nodes { userId email firstName lastName createdAt isEmailConfirmed isActive tenantId addresses { street city isPrimary } contacts { type value isPrimary } } } }"
+}
+
+### Get All Users (z filtrem po email)
+POST {{baseUrl}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "query GetAllUsers($where: GetAllUsersResponse) { allUsers(first: 10, where: $where) { nodes { userId email firstName lastName } } }",
+  "variables": {
+    "where": {
+      "email": {
+        "contains": "example.com"
+      }
+    }
+  }
+}
+
+### Get All Users (z sortowaniem)
+POST {{baseUrl}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "query GetAllUsers($order: [ResponseSortInput!]) { allUsers(first: 10, order: $order) { nodes { userId email firstName lastName createdAt } } }",
+  "variables": {
+    "order": [
+      { "createdAt": "DESC" }
+    ]
+  }
+}
+
+### Get All Users (paginacja z cursorem)
+POST {{baseUrl}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "query GetAllUsers($after: String) { allUsers(first: 5, after: $after) { pageInfo { hasNextPage endCursor } nodes { userId email } } }",
+  "variables": {
+    "after": "YOUR_CURSOR_HERE"
+  }
+}
+
+### Get User By Id
+POST {{baseUrl}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "query GetUserById($input: GetUserByIdRequest!) { userById(input: $input) { userId email firstName lastName createdAt isEmailConfirmed isActive phoneNumber tenantId addresses { street buildingNumber apartmentNumber postalCode city country isPrimary } contacts { type value label isPrimary } } }",
+  "variables": {
+    "input": {
+      "userId": "YOUR_USER_UUID_HERE"
+    }
+  }
+}
+
+### Update User Profile
+POST {{baseUrl}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "mutation UpdateUserProfile($request: UpdateUserRequest!) { updateUserProfile(request: $request) { isSuccess error { code message } } }",
+  "variables": {
+    "request": {
+      "userId": "YOUR_USER_UUID_HERE",
+      "firstName": "Jan",
+      "lastName": "Zmieniony",
+      "addresses": [
+        {
+          "street": "Nowy Świat",
+          "buildingNumber": "5",
+          "postalCode": "00-002",
+          "city": "Warszawa",
+          "country": "Polska",
+          "isPrimary": true
+        }
+      ],
+      "contacts": [
+        {
+          "type": "EMAIL",
+          "value": "nowy@example.com",
+          "isPrimary": true
+        }
+      ]
+    }
+  }
+}

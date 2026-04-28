@@ -1,0 +1,13 @@
+-- 1. Tworzymy użytkownika aplikacyjnego
+CREATE USER geartrack_app WITH PASSWORD 'TwojeHaslo123!';
+
+-- 2. Dajemy mu podstawowe uprawnienia
+GRANT CONNECT ON DATABASE "GearTrackDb" TO geartrack_app;
+GRANT USAGE ON SCHEMA public TO geartrack_app;
+
+-- 3. Automatyzujemy uprawnienia dla przyszłych tabel
+ALTER DEFAULT PRIVILEGES IN SCHEMA public 
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO geartrack_app;
+
+ALTER DEFAULT PRIVILEGES IN SCHEMA public 
+GRANT USAGE, SELECT ON SEQUENCES TO geartrack_app;
